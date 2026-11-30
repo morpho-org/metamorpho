@@ -211,7 +211,8 @@ Compilation, testing and formatting done with `forge`.
 Formal verification done with `certora`.
 
 > [!NOTE]
-> `MetaMorphoV1_1Factory` has been deployed on Ethereum and Base with the [metadata hash](https://docs.soliditylang.org/en/latest/metadata.html) included, which appears at two places in the bytecode as it is a factory.
+> `MetaMorphoFactory` and `MetaMorphoV1_1Factory` have been deployed on Ethereum and Base with the [metadata hash](https://docs.soliditylang.org/en/latest/metadata.html) included, which appears at two places in the bytecode as they are factories.
+> This metadata hash differs from the one of the current sources.
 
 ## Audits
 
