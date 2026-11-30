@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 methods {
     // Only verify the admin functions, not the main entrypoints.
     function multicall(bytes[]) external returns (bytes[]) => NONDET DELETE;

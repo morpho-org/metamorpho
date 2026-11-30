@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
 import {IMetaMorphoV1_1} from "../../src/v1.1/interfaces/IMetaMorphoV1_1.sol";

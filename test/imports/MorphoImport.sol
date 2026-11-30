@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 pragma solidity 0.8.19;
 // Force foundry to compile Morpho Blue even though it's not imported by Metamorpho or by the tests.
 // Morpho Blue will be compiled with its own solidity version.

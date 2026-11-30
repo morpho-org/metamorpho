@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
 import {IERC20, SafeERC20} from "../../../munged/v1.1/MetaMorphoV1_1.sol";

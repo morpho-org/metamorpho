@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 import "DistinctIdentifiers.spec";
 
 function isInWithdrawQueueIsEnabled(uint256 i) returns bool {
