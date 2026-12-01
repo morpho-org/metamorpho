@@ -220,5 +220,6 @@ All audits are stored in the [audits](./audits/)' folder.
 
 ## License
 
-MetaMorpho is licensed under `GPL-2.0-or-later`, see [`LICENSE`](./LICENSE).
-Public Allocator source files in [`src/periphery/public-allocator`](./src/periphery/public-allocator/) and tests in [`test/periphery/public-allocator`](./test/periphery/public-allocator/) are licensed under `MIT`, see [`LICENSE-MIT`](./LICENSE-MIT).
+MetaMorpho and its factories are licensed under `GPL-2.0-or-later`, see [`LICENSE`](./LICENSE).
+All other files authored for this repository are licensed under `MIT`, see [`LICENSE-MIT`](./LICENSE-MIT).
+The [v1.0](./test/v1.0/mocks/ERC1820Registry.sol) and [v1.1](./test/v1.1/mocks/ERC1820Registry.sol) copies of `ERC1820Registry.sol` retain the [EIP-1820 reference implementation](https://eips.ethereum.org/EIPS/eip-1820#implementation)'s CC0 public-domain dedication.

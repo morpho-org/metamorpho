@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 pragma solidity >=0.5.0;
 
 // forge-lint: disable-next-line(unused-import) the munged MetaMorphoV1_1 imports Market from this file.
