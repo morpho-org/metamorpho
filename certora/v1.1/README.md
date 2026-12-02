@@ -8,10 +8,7 @@ The code is compiled using 2 versions of solidity, which must be installed to ru
 - `solc-0.8.19` for solidity compiler version 0.8.19 which is used for compiling Morpho Blue.
 
 The verification copy only renames the vault's private `_name` and `_symbol` fields.
-This works around Certora's storage analysis failing on fields shadowing ERC20's
-`_name` and `_symbol`; storage layout and contract logic are unchanged.
-Morpho library summaries model the harness getters, while storage hooks in
-[`WithdrawQueue.spec`](specs/WithdrawQueue.spec) track queue ranks and removal indexes.
+This works around Certora's storage analysis failing on fields shadowing ERC20's `_name` and `_symbol`; storage layout and contract logic are unchanged.
 Prepare the verification copy by running:
 
 ```

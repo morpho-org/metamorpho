@@ -31,10 +31,8 @@ hook Sstore withdrawQueue[INDEX uint256 i] MetaMorphoHarness.Id newId (MetaMorph
     }
 }
 
-// During updateWithdrawQueue, cap stores only occur when deleting config.
-// Other zero-cap stores are harmless: deletedAt is only read after that method.
-hook Sstore config[KEY MetaMorphoHarness.Id id].cap uint184 cap {
-    if (cap == 0) {
+hook Sstore config[KEY MetaMorphoHarness.Id id].enabled bool enabled {
+    if (!enabled) {
         deletedAt[id] = lastIndexWithdraw;
     }
 }
