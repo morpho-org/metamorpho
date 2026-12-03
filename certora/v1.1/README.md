@@ -7,7 +7,9 @@ The code is compiled using 2 versions of solidity, which must be installed to ru
 - `solc-0.8.26` for solidity compiler version 0.8.26 which is used for compiling MetaMorpho
 - `solc-0.8.19` for solidity compiler version 0.8.19 which is used for compiling Morpho Blue.
 
-The verification is run on modified source files, which are made available by running:
+The verification copy only renames the vault's private `_name` and `_symbol` fields.
+This works around Certora's storage analysis failing on fields shadowing ERC20's `_name` and `_symbol`; storage layout and contract logic are unchanged.
+Prepare the verification copy by running:
 
 ```
 make -C certora/v1.1 munged
@@ -214,6 +216,7 @@ The [`certora/v1.1/specs`](specs) folder contains the following files:
 - [`Roles.spec`](specs/Roles.spec) checks the access control and authorization granted by the respective MetaMorpho roles. In particular it checks the hierarchy of roles.
 - [`Timelock.spec`](specs/Timelock.spec) verifies computations for periods during which we know the values are under timelock.
 - [`Tokens.spec`](specs/Tokens.spec) checks that tokens are not kept on the MetaMorpho contract. Any deposit ends up in Morpho Blue and any withdrawal is forwarded to the user.
+- [`WithdrawQueue.spec`](specs/WithdrawQueue.spec) tracks queue ranks and removal indexes with storage hooks and ghosts.
 
 The [`certora/v1.1/confs`](confs) folder contains a configuration file for each corresponding specification file.
 
@@ -236,6 +239,7 @@ Timelock --> Enabled
 Enabled --> DistinctIdentifiers
 DistinctIdentifiers --> PendingValues
 PendingValues --> Range
+Range --> WithdrawQueue
 Roles
 Reentrancy
 Immutability
