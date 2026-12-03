@@ -9,7 +9,7 @@ import {
     PendingUint192,
     PendingAddress,
     MarketConfig
-} from "../../../munged/v1.1/MetaMorphoV1_1.sol";
+} from "../../../src/v1.1/MetaMorphoV1_1.sol";
 import {IMorpho} from "../../../lib/morpho-blue/src/interfaces/IMorpho.sol";
 import {MorphoBalancesLib} from "../../../lib/morpho-blue/src/libraries/periphery/MorphoBalancesLib.sol";
 

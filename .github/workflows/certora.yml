@@ -122,9 +122,6 @@ jobs:
             sudo mv solc "/usr/local/bin/solc-$version"
           done
 
-      - name: Apply munging
-        run: make -C certora/v1.1 munged
-
       - name: Verify ${{ matrix.conf }} specification
         run: certoraRun "certora/v1.1/confs/$CONF.conf"
         env:
