@@ -36,7 +36,7 @@ import {
     SafeERC20
 } from "../../lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC4626.sol";
 
-/// @title MetaMorpho
+/// @title MetaMorphoV1_1
 /// @author Morpho Labs
 /// @custom:contact security@morpho.org
 /// @notice ERC4626 compliant vault allowing users to deposit assets to Morpho.
@@ -123,8 +123,8 @@ contract MetaMorphoV1_1 is ERC4626, ERC20Permit, Ownable2Step, Multicall, IMetaM
     /// @param _asset The address of the underlying asset.
     /// @param __name The name of the vault.
     /// @param __symbol The symbol of the vault.
-    /// @dev We pass "" as name and symbol to the ERC20 because these are overriden in this contract.
-    /// This means that the contract deviates slightly from the ERC2612 standard.
+    /// @dev `ERC20Permit("")` sets an empty EIP-712 domain name instead of the vault's name,
+    /// which deviates from EIP-712 and thus ERC-2612.
     constructor(
         address owner,
         address morpho,
@@ -818,7 +818,7 @@ contract MetaMorphoV1_1 is ERC4626, ERC20Permit, Ownable2Step, Multicall, IMetaM
             uint256 toSupply = UtilsLib.min(supplyCap.zeroFloorSub(supplyAssets), assets);
 
             if (toSupply > 0) {
-                // Using try/catch to skip markets that revert.
+                // Skip a reverting supply call; interest accrual above is not caught.
                 try MORPHO.supply(marketParams, toSupply, 0, address(this), hex"") {
                     assets -= toSupply;
                 } catch {}
@@ -842,7 +842,7 @@ contract MetaMorphoV1_1 is ERC4626, ERC20Permit, Ownable2Step, Multicall, IMetaM
             );
 
             if (toWithdraw > 0) {
-                // Using try/catch to skip markets that revert.
+                // Skip a reverting withdrawal call; interest accrual above is not caught.
                 try MORPHO.withdraw(marketParams, toWithdraw, 0, address(this), address(this)) {
                     assets -= toWithdraw;
                 } catch {}

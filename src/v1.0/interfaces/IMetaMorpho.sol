@@ -46,7 +46,7 @@ interface IMetaMorphoBase {
     /// @notice Stores whether an address is an allocator or not.
     function isAllocator(address target) external view returns (bool);
 
-    /// @notice The current guardian. Can be set even without the timelock set.
+    /// @notice The current guardian.
     function guardian() external view returns (address);
 
     /// @notice The current fee.
@@ -62,15 +62,15 @@ interface IMetaMorphoBase {
     function timelock() external view returns (uint256);
 
     /// @dev Stores the order of markets on which liquidity is supplied upon deposit.
-    /// @dev Can contain any market. A market is skipped as soon as its supply cap is reached.
+    /// @dev Can contain markets whose cap is now zero. A market is skipped once its supply cap is reached.
     function supplyQueue(uint256) external view returns (Id);
 
     /// @notice Returns the length of the supply queue.
     function supplyQueueLength() external view returns (uint256);
 
     /// @dev Stores the order of markets from which liquidity is withdrawn upon withdrawal.
-    /// @dev Always contain all non-zero cap markets as well as all markets on which the vault supplies liquidity,
-    /// without duplicate.
+    /// @dev Contains exactly the markets that count towards the vault's assets under management (`totalAssets`),
+    /// without duplicates.
     function withdrawQueue(uint256) external view returns (Id);
 
     /// @notice Returns the length of the withdraw queue.
@@ -128,8 +128,8 @@ interface IMetaMorphoBase {
     /// @notice Submits a `newGuardian`.
     /// @notice Warning: a malicious guardian could disrupt the vault's operation, and would have the power to revoke
     /// any pending guardian.
-    /// @dev In case there is no guardian, the gardian is set immediately.
-    /// @dev Warning: Submitting a gardian will overwrite the current pending gardian.
+    /// @dev Warning: Reverts if a guardian is already pending. Revoke the pending guardian to overwrite it.
+    /// @dev In case there is no guardian, the guardian is set immediately.
     function submitGuardian(address newGuardian) external;
 
     /// @notice Accepts the pending guardian.
@@ -157,8 +157,8 @@ interface IMetaMorphoBase {
     function setSkimRecipient(address newSkimRecipient) external;
 
     /// @notice Sets `supplyQueue` to `newSupplyQueue`.
-    /// @param newSupplyQueue is an array of enabled markets, and can contain duplicate markets, but it would only
-    /// increase the cost of depositing to the vault.
+    /// @param newSupplyQueue An array of markets with non-zero supply caps. Duplicate markets are allowed but increase
+    /// deposit costs and may cause `maxDeposit` and `maxMint` to overestimate deposit capacity.
     function setSupplyQueue(Id[] calldata newSupplyQueue) external;
 
     /// @notice Updates the withdraw queue. Some markets can be removed, but no market can be added.
@@ -182,8 +182,7 @@ interface IMetaMorphoBase {
     /// - Withdrawals from markets that are expected to be withdrawn from during reallocation.
     /// @dev Sender is expected to pass `assets = type(uint256).max` with the last MarketAllocation of `allocations` to
     /// supply all the remaining withdrawn liquidity, which would ensure that `totalWithdrawn` = `totalSupplied`.
-    /// @dev A supply in a reallocation step will make the reallocation revert if the amount is greater than the net
-    /// amount from previous steps (i.e. total withdrawn minus total supplied).
+    /// @dev Each supply step requires enough underlying assets in the vault, which can be sourced with previous withdraw steps. Total assets supplied must still equal total assets withdrawn at the end.
     function reallocate(MarketAllocation[] calldata allocations) external;
 }
 
