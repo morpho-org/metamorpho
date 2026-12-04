@@ -46,7 +46,7 @@ interface IMetaMorphoV1_1Base {
     /// @notice Stores whether an address is an allocator or not.
     function isAllocator(address target) external view returns (bool);
 
-    /// @notice The current guardian. Can be set even if the timelock is zero.
+    /// @notice The current guardian.
     function guardian() external view returns (address);
 
     /// @notice The current fee.
@@ -69,8 +69,8 @@ interface IMetaMorphoV1_1Base {
     function supplyQueueLength() external view returns (uint256);
 
     /// @dev Stores the order of markets from which liquidity is withdrawn upon withdrawal.
-    /// @dev Contains all enabled markets without duplicates. A disabled market may still hold vault liquidity after a
-    /// forced removal or if a third party supplies to it on behalf of the vault.
+    /// @dev Contains exactly the markets that count towards the vault's assets under management (`totalAssets`),
+    /// without duplicates.
     function withdrawQueue(uint256) external view returns (Id);
 
     /// @notice Returns the length of the withdraw queue.
@@ -189,8 +189,7 @@ interface IMetaMorphoV1_1Base {
     /// - Withdrawals from markets that are expected to be withdrawn from during reallocation.
     /// @dev Sender is expected to pass `assets = type(uint256).max` with the last MarketAllocation of `allocations` to
     /// supply all the remaining withdrawn liquidity, which would ensure that `totalWithdrawn` = `totalSupplied`.
-    /// @dev Each supply step requires enough underlying assets in the vault, including any balance held before the
-    /// reallocation. Total assets supplied must still equal total assets withdrawn at the end.
+    /// @dev Each supply step requires enough underlying assets in the vault, which can be sourced with previous withdraw steps. Total assets supplied must still equal total assets withdrawn at the end.
     function reallocate(MarketAllocation[] calldata allocations) external;
 }
 

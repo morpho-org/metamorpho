@@ -15,7 +15,7 @@ It offers a seamless experience similar to Aave and Compound.
 
 Users of MetaMorpho are liquidity providers who want to earn from borrowing interest without having to actively manage the risk of their position.
 The curation of the deposited assets is handled by a set of different roles (owner, curator and allocators).
-These roles are primarily responsible for enabling and disabling markets on Morpho Blue and allocating the vault's assets across them.
+These roles are primarily responsible for adding Morpho Blue markets to or removing them from the vault's `withdrawQueue` and allocating the vault's assets across those markets.
 
 [`MetaMorpho`](./src/v1.0/MetaMorpho.sol) and [`MetaMorphoV1_1`](./src/v1.1/MetaMorphoV1_1.sol) vaults are [ERC-4626](https://eips.ethereum.org/EIPS/eip-4626) vaults, with ([ERC-2612](https://eips.ethereum.org/EIPS/eip-2612)) permit.
 One MetaMorpho vault is related to one loan asset on Morpho Blue.
@@ -24,7 +24,7 @@ The [`MetaMorphoFactory`](./src/v1.0/MetaMorphoFactory.sol) (V1.0) and [`MetaMor
 The [Public Allocator](./src/periphery/public-allocator/) lets anyone reallocate liquidity within limits set by vault owners.
 
 Users can supply or withdraw assets at any time, depending on the available liquidity on Morpho Blue.
-A maximum of 30 markets can be enabled on a given MetaMorpho vault.
+A MetaMorpho vault can have at most 30 markets in its `withdrawQueue`.
 Each market has a supply cap that guarantees that allocators cannot reallocate more than that limit to that market.
 The vault can have more exposure to a given market than its supply cap because of donations or because of interests.
 By default, the supply cap of a market is set to 0.
@@ -39,7 +39,7 @@ Those rewards can be transferred to the `skimRecipient`.
 The vault's owner has the choice to distribute back these rewards to vault depositors however they want.
 For more information about this use case, see the [Rewards](#rewards) section.
 
-All actions that may be against users' interests (e.g. enabling a market with a high exposure) are subject to a timelock.
+All actions that may be against users' interests (e.g. adding a market with a high supply cap to the `withdrawQueue`) are subject to a timelock.
 The timelock must be between 24 hours and 2 weeks, except that V1.1 allows an initial timelock of 0 to simplify vault setup.
 Any subsequent timelock change must be between 24 hours and 2 weeks.
 The `owner`, or the `guardian` if set, can revoke the action during the timelock.
@@ -52,7 +52,7 @@ V1.1 differs from V1.0 in four ways:
 - It does not realize bad debt (see the `lostAssets` comments in [documentation](./src/v1.1/interfaces/IMetaMorphoV1_1.sol)).
 - The timelock can be set to 0 at deployment.
 - The owner can change the vault's name and symbol.
-- `reallocate` always reverts if the market is not enabled in the vault.
+- `reallocate` reverts if any market in the allocation is not in the vault's `withdrawQueue`.
 
 ### Roles
 
@@ -83,12 +83,12 @@ It can:
 
 - Do what allocators can do.
 - Decrease the supply cap of any market.
-  - To softly remove a market after the curator has set the supply cap to 0, it is expected from the allocator role to reallocate the supplied liquidity to another enabled market and then to update the withdraw queue.
+  - To softly remove a market after the curator has set the supply cap to 0, it is expected from the allocator role to reallocate the supplied liquidity to another market in the `withdrawQueue` with a non-zero cap and then to update the withdraw queue.
 - [Timelocked] Increase the supply cap of any market.
 - [Timelocked] Submit the forced removal of a market.
   - This action is typically designed to force the removal of a market that keeps reverting thus locking the vault.
-  - After the timelock has elapsed, the allocator role can remove the market from the withdraw queue. The vault can no longer withdraw the funds supplied to that market while it is disabled.
-  - If the market functions again, the curator can submit a positive cap and have it accepted after the cap timelock to re-enable the market. The existing position is then accounted for as a donation to the vault (in V1.1, on top of any accrued `lostAssets`), and the allocator can withdraw available liquidity through `reallocate`.
+  - After the timelock has elapsed, the allocator role can remove the market from the withdraw queue. The vault can no longer withdraw the funds supplied to that market while it is disabled, so they should be considered as lost.
+  - If the market functions again, the curator can submit a positive cap and have it accepted after the cap timelock to re-enable the market. The existing position is then accounted for as a donation to the vault (in V1.1, on top of any accrued `lostAssets`).
 - Revoke the pending cap of any market.
 - Revoke the pending removal of any market.
 
@@ -102,8 +102,8 @@ It can:
   - Upon a deposit, the vault will supply up to the cap of each Morpho Blue market in the `supplyQueue` in the order set.
   - Upon a withdrawal, the vault will withdraw up to the liquidity of each Morpho Blue market in the `withdrawQueue` in the order set.
   - Only markets with a non-zero cap can be included when setting the `supplyQueue`. The queue can still contain markets whose cap has since dropped to zero; those markets are skipped.
-  - The `withdrawQueue` contains all enabled markets, even those with a zero cap. A disabled market may still hold vault liquidity.
-- Instantaneously reallocate assets by supplying to markets with a non-zero cap and withdrawing from enabled markets.
+  - The `withdrawQueue` contains exactly the markets that count towards the vault's assets under management (`totalAssets`), without duplicates.
+- Instantaneously reallocate assets by supplying to markets with a non-zero cap and withdrawing from markets in the `withdrawQueue`.
 
 > **Warning**
 > If `supplyQueue` is empty, depositing to the vault is disabled.
@@ -162,9 +162,9 @@ Below is a typical example of how this use case would take place:
 
 ## Emergency
 
-### An enabled market is now considered unsafe
+### A market in the withdraw queue is now considered unsafe
 
-If an enabled market is considered unsafe (e.g., risk too high), the curator/owner may want to disable this market in the following way:
+If a market in the `withdrawQueue` is considered unsafe (e.g., risk too high), the curator/owner may want to remove it from the queue in the following way:
 
 - 1. Revoke the pending cap of the market with the `revokePendingCap` function (this can also be done by the guardian).
 - 2. Set the cap of the market to 0 with the `submitCap` function.
@@ -176,7 +176,7 @@ If an enabled market is considered unsafe (e.g., risk too high), the curator/own
 ### Market funds are lost
 
 To write off the funds in a faulty market, the curator can force remove that market.
-If an enabled market starts reverting notably, many of the vault functions would revert as well (because of the call to `totalAssets`).
+If a market in the `withdrawQueue` starts reverting notably, many of the vault functions would revert as well (because of the call to `totalAssets`).
 To turn the vault back to an operating state, the market must be forced removed by the owner/curator, who should follow these steps:
 
 - 1. Revoke the pending cap of the market with the `revokePendingCap` function (this can also be done by the guardian).
@@ -186,7 +186,7 @@ To turn the vault back to an operating state, the market must be forced removed 
 - 4. Wait for the timelock to elapse
 - 5. Once the timelock has elapsed, the market can be removed from the withdraw queue with the `updateWithdrawQueue` function.
 
-Warning: Funds in a force-removed market cannot be withdrawn unless the market is re-enabled as described under [Curator](#curator).
+Warning: Funds in a force-removed market should be considered as lost as described under [Curator](#curator).
 
 ### Curator takeover
 
@@ -194,7 +194,7 @@ If the curator starts to submit positive caps for unsafe markets that are not in
 
 - 1. Set a new curator with the `setCurator` function.
 - 2. Revoke the pending caps submitted by the curator (this can also be done by the guardian or the new curator).
-- 3. If the curator had the time to accept a cap (because `timelock` has elapsed before the guardian or the owner had time to act), the owner (or the new curator) must disable the unsafe market (see [above](#an-enabled-market-is-now-considered-unsafe)).
+- 3. If the curator had the time to accept a cap (because `timelock` has elapsed before the guardian or the owner had time to act), the owner (or the new curator) must remove the unsafe market from the `withdrawQueue` (see [above](#a-market-in-the-withdraw-queue-is-now-considered-unsafe)).
 
 ### Allocator takeover
 
