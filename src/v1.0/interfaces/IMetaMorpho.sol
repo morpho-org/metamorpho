@@ -167,6 +167,12 @@ interface IMetaMorphoBase {
     /// @notice Warning: Anyone can supply on behalf of the vault so the call to `updateWithdrawQueue` that expects a
     /// market to be empty can be griefed by a front-run. To circumvent this, the allocator can simply bundle a
     /// reallocation that withdraws max from this market with a call to `updateWithdrawQueue`.
+    /// @notice Warning: If the vault's supply shares on a market are worth less than 1 asset (e.g. after a withdrawal
+    /// drained the market, or after a donation of 1 share), `reallocate` does not withdraw them, so the bundle above
+    /// reverts. Since the cap is 0, the vault cannot supply to the market itself. To remove the market, the allocator
+    /// can supply on Morpho on behalf of the vault enough assets for the position to be worth at least 1 asset (1 wei
+    /// is usually enough) and bundle it with the reallocation and the call to `updateWithdrawQueue`. Alternatively,
+    /// the market can be removed with `submitMarketRemoval`.
     /// @dev Warning: Removing a market with supply will decrease the fee accrued until one of the functions updating
     /// `lastTotalAssets` is triggered (deposit/mint/withdraw/redeem/setFee/setFeeRecipient).
     /// @dev Warning: `updateWithdrawQueue` is not idempotent. Submitting twice the same tx will change the queue twice.
