@@ -87,8 +87,8 @@ It can:
 - [Timelocked] Increase the supply cap of any market.
 - [Timelocked] Submit the forced removal of a market.
   - This action is typically designed to force the removal of a market that keeps reverting thus locking the vault.
-  - After the timelock has elapsed, the allocator role is free to remove the market from the withdraw queue. The funds supplied to this market will be lost.
-  - If the market ever functions again, the allocator role can withdraw the funds that were previously lost.
+  - After the timelock has elapsed, the allocator role can remove the market from the withdraw queue. The vault can no longer withdraw the funds supplied to that market while it is disabled.
+  - If the market functions again, the curator can submit a positive cap and have it accepted after the cap timelock to re-enable the market. The existing position is then accounted for as a donation to the vault (in V1.1, on top of any accrued `lostAssets`), and the allocator can withdraw available liquidity through `reallocate`.
 - Revoke the pending cap of any market.
 - Revoke the pending removal of any market.
 
@@ -101,9 +101,9 @@ It can:
 - Set the `supplyQueue` and `withdrawQueue`, i.e. decide on the order of the markets to supply/withdraw from.
   - Upon a deposit, the vault will supply up to the cap of each Morpho Blue market in the `supplyQueue` in the order set.
   - Upon a withdrawal, the vault will withdraw up to the liquidity of each Morpho Blue market in the `withdrawQueue` in the order set.
-  - The `supplyQueue` only contains markets which cap has previously been non-zero.
-  - The `withdrawQueue` contains all markets that have a non-zero cap or a non-zero vault allocation.
-- Instantaneously reallocate assets by supplying on markets of the `withdrawQueue` and withdrawing from markets that have the same loan asset as the vault's asset.
+  - Only markets with a non-zero cap can be included when setting the `supplyQueue`. If a market's cap later drops to zero, the market is skipped.
+  - The `withdrawQueue` contains all enabled markets, even those with a zero cap. A disabled market may still hold vault liquidity.
+- Instantaneously reallocate assets by supplying to markets with a non-zero cap and withdrawing from enabled markets.
 
 > **Warning**
 > If `supplyQueue` is empty, depositing to the vault is disabled.
@@ -186,7 +186,7 @@ To turn the vault back to an operating state, the market must be forced removed 
 - 4. Wait for the timelock to elapse
 - 5. Once the timelock has elapsed, the market can be removed from the withdraw queue with the `updateWithdrawQueue` function.
 
-Warning : Funds previously supplied in forced removed markets will be lost permanently.
+Warning: Funds in a force-removed market cannot be withdrawn unless the market is re-enabled as described under [Curator](#curator).
 
 ### Curator takeover
 

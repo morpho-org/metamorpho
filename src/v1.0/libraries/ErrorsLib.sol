@@ -8,7 +8,7 @@ import {Id} from "../../../lib/morpho-blue/src/interfaces/IMorpho.sol";
 /// @custom:contact security@morpho.org
 /// @notice Library exposing error messages.
 library ErrorsLib {
-    /// @notice Thrown when the address passed is the zero address.
+    /// @notice Thrown when a required address is the zero address.
     error ZeroAddress();
 
     /// @notice Thrown when the caller doesn't have the curator role.
@@ -23,7 +23,7 @@ library ErrorsLib {
     /// @notice Thrown when the caller doesn't have the curator nor the guardian role.
     error NotCuratorNorGuardianRole();
 
-    /// @notice Thrown when the market `id` cannot be set in the supply queue.
+    /// @notice Thrown when a market with a zero cap is included in a new supply queue or supplied to in a reallocation.
     error UnauthorizedMarket(Id id);
 
     /// @notice Thrown when submitting a cap for a market `id` whose loan token does not correspond to the underlying.
@@ -42,7 +42,7 @@ library ErrorsLib {
     /// @notice Thrown when a value is already pending.
     error AlreadyPending();
 
-    /// @notice Thrown when submitting the removal of a market when there is a cap already pending on that market.
+    /// @notice Thrown when submitting or attempting to execute a market removal while its cap is pending.
     error PendingCap(Id id);
 
     /// @notice Thrown when submitting a cap for a market with a pending removal.
@@ -60,7 +60,7 @@ library ErrorsLib {
     /// @notice Thrown when market `id` is missing in the updated withdraw queue and the market has a non-zero supply.
     error InvalidMarketRemovalNonZeroSupply(Id id);
 
-    /// @notice Thrown when market `id` is missing in the updated withdraw queue and the market is not yet disabled.
+    /// @notice Thrown when attempting to force-remove market `id` before its removal timelock has elapsed.
     error InvalidMarketRemovalTimelockNotElapsed(Id id);
 
     /// @notice Thrown when there's no pending value to set.
@@ -72,7 +72,7 @@ library ErrorsLib {
     /// @notice Thrown when submitting a cap for a market which does not exist.
     error MarketNotCreated();
 
-    /// @notice Thrown when interacting with a non previously enabled market `id`.
+    /// @notice Thrown when an operation requires market `id` to be enabled but it is not.
     error MarketNotEnabled(Id id);
 
     /// @notice Thrown when the submitted timelock is above the max timelock.
@@ -84,10 +84,10 @@ library ErrorsLib {
     /// @notice Thrown when the timelock is not elapsed.
     error TimelockNotElapsed();
 
-    /// @notice Thrown when too many markets are in the withdraw queue.
+    /// @notice Thrown when the supply or withdraw queue would exceed the maximum length.
     error MaxQueueLengthExceeded();
 
-    /// @notice Thrown when setting the fee to a non zero value while the fee recipient is the zero address.
+    /// @notice Thrown when setting a non-zero fee without a fee recipient or clearing the recipient with a non-zero fee.
     error ZeroFeeRecipient();
 
     /// @notice Thrown when the amount withdrawn is not exactly the amount supplied.
