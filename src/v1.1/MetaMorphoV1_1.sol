@@ -124,7 +124,8 @@ contract MetaMorphoV1_1 is ERC4626, ERC20Permit, Ownable2Step, Multicall, IMetaM
     /// @param __name The name of the vault.
     /// @param __symbol The symbol of the vault.
     /// @dev `ERC20Permit("")` sets an empty EIP-712 domain name instead of the vault's name,
-    /// which deviates from EIP-712 and thus ERC-2612.
+    /// departing from ERC-2612's recommended domain separator. EIP-712 does not require the domain name
+    /// to match the token name.
     constructor(
         address owner,
         address morpho,
