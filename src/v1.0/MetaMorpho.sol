@@ -791,7 +791,7 @@ contract MetaMorpho is ERC4626, ERC20Permit, Ownable2Step, Multicall, IMetaMorph
             uint256 toSupply = UtilsLib.min(supplyCap.zeroFloorSub(supplyAssets), assets);
 
             if (toSupply > 0) {
-                // Using try/catch to skip markets that revert.
+                // Skip a reverting supply call; interest accrual above is not caught.
                 try MORPHO.supply(marketParams, toSupply, 0, address(this), hex"") {
                     assets -= toSupply;
                 } catch {}
@@ -815,7 +815,7 @@ contract MetaMorpho is ERC4626, ERC20Permit, Ownable2Step, Multicall, IMetaMorph
             );
 
             if (toWithdraw > 0) {
-                // Using try/catch to skip markets that revert.
+                // Skip a reverting withdrawal call; interest accrual above is not caught.
                 try MORPHO.withdraw(marketParams, toWithdraw, 0, address(this), address(this)) {
                     assets -= toWithdraw;
                 } catch {}
