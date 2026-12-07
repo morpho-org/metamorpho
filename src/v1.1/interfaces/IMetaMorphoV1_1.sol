@@ -62,7 +62,8 @@ interface IMetaMorphoV1_1Base {
     function timelock() external view returns (uint256);
 
     /// @dev Stores the order of markets on which liquidity is supplied upon deposit.
-    /// @dev Can contain markets whose cap is now zero. A market is skipped once its supply cap is reached.
+    /// @dev Can contain any market, including zero-cap markets and markets not in the withdraw queue, though only
+    /// non-zero cap markets can be added by `setSupplyQueue`. A market is skipped once its supply cap is reached.
     function supplyQueue(uint256) external view returns (Id);
 
     /// @notice Returns the length of the supply queue.

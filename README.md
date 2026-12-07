@@ -101,7 +101,7 @@ It can:
 - Set the `supplyQueue` and `withdrawQueue`, i.e. decide on the order of the markets to supply/withdraw from.
   - Upon a deposit, the vault will supply up to the cap of each Morpho Blue market in the `supplyQueue` in the order set.
   - Upon a withdrawal, the vault will withdraw up to the liquidity of each Morpho Blue market in the `withdrawQueue` in the order set.
-  - Only markets with a non-zero cap can be included when setting the `supplyQueue`. The queue can still contain markets whose cap has since dropped to zero; those markets are skipped.
+  - Only markets with a non-zero cap can be included when setting the `supplyQueue`. The queue can still contain zero-cap markets and markets no longer in the `withdrawQueue`; those markets are skipped.
   - The `withdrawQueue` contains exactly the markets that count towards the vault's assets under management (`totalAssets`), without duplicates.
 - Instantaneously reallocate assets by supplying to markets with a non-zero cap and withdrawing from markets in the `withdrawQueue`.
 
