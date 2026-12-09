@@ -2,6 +2,8 @@
 ignored_error_codes_from = [["test", ["code-size", "init-code-size"]]]
 ignored_warnings_from = ["lib"]
 libs = ["lib"]
+auto_detect_remappings = false
+remappings = []
 evm_version = "cancun"
 via_ir = true
 optimizer = true
