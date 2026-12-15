@@ -14,7 +14,7 @@ Note that the `id` of the markets in `withdrawals` must be sorted, and that `sup
 The Public Allocator provides the possibility to the vault owner or a per vault settable admin to constrain the public reallocation:
 
 - **Max flows**: Each market has a max inflow (`maxIn`) and max outflow (`maxOut`), that can be set by the vault owner or the Public Allocator vault admin.
-  The markets from which funds are withdrawn through `reallocateTo` increase their `maxIn` and decrease their `maxOut`, and the market in which funds are deposited decrease their `maxOut` and increase their `maxIn`.
+  For markets from which funds are withdrawn through `reallocateTo`, `maxIn` increases and `maxOut` decreases. For the market being deposited into, `maxIn` decreases and `maxOut` increases.
 - **Fee**: If set, user must pay a fee in ETH to be able to call `reallocateTo`.
   The vault owner or the Public Allocator vault admin can set this fee, as well as taking the accumulated fees out by calling `transferFee`.
 
