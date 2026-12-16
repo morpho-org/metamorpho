@@ -20,6 +20,5 @@ broadcast/
 
 # Certora
 .certora_internal
-munged/
 
 *.log
